@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ZH-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番茄钟</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="theme-switcher" aria-label="主题颜色">
+        <button type="button" class="theme-dot active" data-theme="pink" aria-label="粉色主题" aria-pressed="true"></button>
+        <button type="button" class="theme-dot" data-theme="blue" aria-label="蓝色主题" aria-pressed="false"></button>
+        <button type="button" class="theme-dot" data-theme="green" aria-label="绿色主题" aria-pressed="false"></button>
+        <button type="button" class="theme-dot" data-theme="purple" aria-label="紫色主题" aria-pressed="false"></button>
+    </div>
+    <div class="app-container">
+        <aside class="sidebar">
+            <h2 class="logo">🍅 番茄工作法</h2>
+            <nav class="nav-menu" aria-label="主导航">
+                <button class="nav-btn active" data-target="focus-view">⏱️ 专注计时</button>
+                <button class="nav-btn" data-target="task-view">📝 任务管理</button>
+                <button class="nav-btn" data-target="checkin-view">✅ 每日打卡</button>
+            </nav>
+        </aside>
+        <div class="main-content">
+            <main class="view active" id="focus-view">
+                <div class="pomodoro" id="pomodoro-card" data-phase="focus">
+                    <div class="phase-header">
+                        <span class="phase-badge" id="phase-badge">专注</span>
+                        <span class="phase-progress-text" id="phase-progress-text">第 1 / 4 个番茄</span>
+                    </div>
+                    <div class="cycle-dots" id="cycle-dots" aria-label="本轮番茄进度"></div>
+                    <div class="pomodoro_display">
+                        <span class="timer" id="timer" role="timer" aria-label="当前阶段剩余时间">25:00</span>
+                    </div>
+                    <p class="phase-hint" id="phase-hint">保持专注，完成这一轮番茄</p>
+                    <div class="mode-switch" role="group" aria-label="切换计时阶段">
+                        <button type="button" class="mode-btn active" data-mode="focus" aria-pressed="true">专注</button>
+                        <button type="button" class="mode-btn" data-mode="shortBreak" aria-pressed="false">短休息</button>
+                        <button type="button" class="mode-btn" data-mode="longBreak" aria-pressed="false">长休息</button>
+                    </div>
+                    <div class="pomodoro_controls">
+                        <button type="button" class="btn btn-primary" id="startbtn">开始专注</button>
+                        <button type="button" class="btn" id="resetbtn">重置</button>
+                        <button type="button" class="btn" id="skipbtn">跳过</button>
+                    </div>
+                    <div class="pomodoro-meta">
+                        <span id="daily-summary">今日已完成 0 个番茄</span>
+                        <label class="switch-label" for="auto-next">
+                            <input type="checkbox" id="auto-next" checked>
+                            <span>自动开始下一阶段</span>
+                        </label>
+                    </div>
+                    <details class="timer-settings" id="timer-settings">
+                        <summary>时长与提醒设置</summary>
+                        <div class="settings-grid">
+                            <label for="focus-duration">
+                                专注（分钟）
+                                <input type="number" id="focus-duration" min="1" max="180" step="1" value="25">
+                            </label>
+                            <label for="short-break-duration">
+                                短休息（分钟）
+                                <input type="number" id="short-break-duration" min="1" max="60" step="1" value="5">
+                            </label>
+                            <label for="long-break-duration">
+                                长休息（分钟）
+                                <input type="number" id="long-break-duration" min="1" max="120" step="1" value="15">
+                            </label>
+                        </div>
+                        <div class="settings-footer">
+                            <label class="switch-label" for="sound-toggle">
+                                <input type="checkbox" id="sound-toggle" checked>
+                                <span>结束时提示音</span>
+                            </label>
+                            <button type="button" class="notification-btn" id="notification-btn">开启桌面通知</button>
+                        </div>
+                        <p class="settings-note">修改后的时长会立即生效；如果当前阶段正在计时，新时长将从下一阶段或重置后开始使用。</p>
+                    </details>
+                </div>
+            </main> 
+            <main class="view" id="task-view">
+                <div class="task-container">
+                    <div class="task-scroll-area">
+                        <button type="button" class="addbtn" id="add-task">
+                            <span class="plus-icon">+</span>
+                            <span class="text">点击这里添加任务</span>
+                        </button>
+                        <div class="task-list" id="task-list">
+                        </div>
+                    </div>
+                    <div class="task-footer">
+                        <button type="button" class="clearbtn" id="clear-tasks">清空</button>
+                    </div>
+                </div>
+            </main>
+            <div class="modal-overlay" id="task-modal">
+                <div class="modal-content">
+                    <h3>创建新任务</h3>
+                    <input type="text" id="modal-task-input" placeholder="请输入任务内容" autocomplete="off">
+                    <div class="deadline-picker">
+                        <label for="modal-task-deadline">截止时间：</label>
+                         <input type="datetime-local" id="modal-task-deadline">
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-cancel" id="cancel-task">取消</button>
+                        <button type="button" class="btn btn-confirm" id="confirm-task">确认添加</button>
+                    </div>
+                </div>
+            </div>
+            <main class="view" id="checkin-view">
+                <div class="task-container">
+                    <div class="task-scroll-area">
+                        <button type="button" class="addbtn" id="add-checkin">
+                            <span class="plus-icon">+</span>
+                            <span class="text">添加今日打卡项</span>
+                        </button>
+                        <div class="checkin-list" id="checkin-list">
+                        </div>
+                    </div>
+                    <div class="task-footer">
+                        <button type="button" class="clearbtn" id="clear-checkins">清空</button>
+                    </div>
+                </div>
+            </main>
+
+            <div class="modal-overlay" id="checkin-modal">
+                <div class="modal-content">
+                    <h3>添加打卡项</h3>
+                    <input type="text" id="modal-checkin-input" placeholder="请输入打卡内容" autocomplete="off">
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-cancel" id="cancel-checkin">取消</button>
+                        <button type="button" class="btn btn-confirm" id="confirm-checkin">确认添加</button>
+                    </div>
+                </div>
+            </div>
+        </div> 
+    </div> 
+    <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+    <script src="script.js"></script>
+</body>
+</html>
